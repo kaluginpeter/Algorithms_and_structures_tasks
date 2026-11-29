@@ -46,3 +46,48 @@ Memoization can be helpful but it is not mandatory for being successful.
 
 FundamentalsAlgorithms
 */
+// Solution
+package kata
+
+import (
+	"fmt"
+	"sort"
+)
+
+func products(n int) []int {
+	sets := make([]map[int]struct{}, n+1)
+	for i := range sets {
+		sets[i] = map[int]struct{}{}
+	}
+	sets[0][1] = struct{}{}
+	for part := 1; part <= n; part++ {
+		for s := part; s <= n; s++ {
+			for p := range sets[s-part] {
+				sets[s][p*part] = struct{}{}
+			}
+		}
+	}
+	res := make([]int, 0, len(sets[n]))
+	for p := range sets[n] {
+		res = append(res, p)
+	}
+	sort.Ints(res)
+	return res
+}
+
+func Part(n int) string {
+	prod := products(n)
+	m := len(prod)
+	sum := 0
+	for _, p := range prod {
+		sum += p
+	}
+	var median float64
+	if m%2 == 1 {
+		median = float64(prod[m/2])
+	} else {
+		median = float64(prod[m/2-1]+prod[m/2]) / 2
+	}
+	return fmt.Sprintf("Range: %d Average: %.2f Median: %.2f",
+		prod[m-1]-prod[0], float64(sum)/float64(m), median)
+}
