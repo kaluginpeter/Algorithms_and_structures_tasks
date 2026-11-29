@@ -52,3 +52,72 @@ uj != vj
  
 
 */
+// Solution
+// C++ O(N + MN) O(N + M) DSU Math
+class DSU {
+private:
+    std::vector<int> rank, parent;
+    std::vector<std::vector<int>>* forbidden;
+public:
+    DSU(int n, std::vector<std::vector<int>>* f) {
+        rank.resize(n);
+        std::fill(rank.begin(), rank.end(), 1);
+        for (int i = 0; i < n; ++i) {
+            parent.push_back(i);
+        }
+        forbidden = f;
+    }
+
+    int find(int x) {
+        while (x != parent[x]) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+    bool union_(int x, int y) {
+        int pX = find(x), pY = find(y);
+        if (pX == pY) return true; // already friends
+        // Check for restiction
+        for (std::vector<int>& restriction : *forbidden) {
+            int first = find(restriction[0]);
+            int second = find(restriction[1]);
+            if (first == pX && second == pY) return false;
+            if (second == pX && first == pY) return false;
+        }
+        if (rank[pX] >= rank[pY]) {
+            rank[pX] += rank[pY];
+            parent[pY] = pX;
+        } else {
+            rank[pY] += rank[pX];
+            parent[pX] = pY;
+        }
+        return true;
+    }
+};
+
+class Solution {
+public:
+    vector<bool> friendRequests(int n, vector<vector<int>>& restrictions, vector<vector<int>>& requests) {
+        DSU dsu = DSU(n, &restrictions);
+        std::vector<bool> output;
+        for (std::vector<int>& request : requests) {
+            output.push_back(dsu.union_(request[0], request[1]));
+        }
+        return output;
+    }
+};
+
+// Let's look at the constraints:
+// 1 <= N <= 1000 which is help us to use O(N^2) operations here
+// and 1 <= M <= 1000 which is mean, that we should validate each request
+// for at most O(Nlog(N)) time
+// Let's observe that when we deal with a request we should consider the all
+// "u" network with all "v" network. It is related to "component" pattern
+// That fact is allow us to use Disjoint-Set-Union structure
+// And per each request let's traverse the restriction list and check wether the "requested"
+// component contain those two current components or not. In the case if it is,
+// we just decline that call or accept it
+// The overall complexity is O(N + MN)
+// The memory complexity is O(N + M)
