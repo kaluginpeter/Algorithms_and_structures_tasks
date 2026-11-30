@@ -52,3 +52,73 @@ The elements of product are unique.
 At most 1000 calls will be made to getBill.
 Answers within 10-5 of the actual value will be accepted.
 */
+// Solution
+// C++ O(N + M) O(N + M) Simulation
+class Cashier {
+private:
+    std::unordered_map<int, int> stock;
+    int n, discount, curCustomer = 0;
+
+public:
+    Cashier(int n, int discount, vector<int>& products, vector<int>& prices) {
+        this->n = n; this->discount = discount;
+        for (size_t i = 0; i < products.size(); ++i) stock[products[i]] = prices[i];
+    }
+    
+    double getBill(vector<int> product, vector<int> amount) {
+        ++curCustomer;
+        double rate = 0, output = 0;
+        if (curCustomer == n) {
+            curCustomer = 0;
+            rate = discount;
+        }
+        for (size_t i = 0; i < product.size(); ++i) {
+            output += stock[product[i]] * amount[i] * ((100 - rate) / 100);
+        }
+        return output;
+    }
+};
+
+/**
+ * Your Cashier object will be instantiated and called as such:
+ * Cashier* obj = new Cashier(n, discount, products, prices);
+ * double param_1 = obj->getBill(product,amount);
+ */
+
+ // Go O(N + M) O(N + M) Simulation
+ type Cashier struct {
+    discount int
+    n int
+    curCustomer int
+    stock map[int]int
+}
+
+
+func Constructor(n int, discount int, products []int, prices []int) Cashier {
+    var output Cashier = Cashier{n: n, discount: discount, curCustomer: 0, stock: map[int]int{}}
+    for i := 0; i < len(products); i++ {
+        output.stock[products[i]] = prices[i]
+    }
+    return output
+}
+
+
+func (this *Cashier) GetBill(product []int, amount []int) float64 {
+    this.curCustomer++
+    var rate, output float64 = 0, 0
+    if this.curCustomer == this.n {
+        this.curCustomer = 0
+        rate = float64(this.discount)
+    }
+    for i := 0; i < len(product); i++ {
+        output += float64(this.stock[product[i]] * amount[i]) * ((float64(100) - rate) / float64(100))
+    }
+    return output
+}
+
+
+/**
+ * Your Cashier object will be instantiated and called as such:
+ * obj := Constructor(n, discount, products, prices);
+ * param_1 := obj.GetBill(product,amount);
+ */
