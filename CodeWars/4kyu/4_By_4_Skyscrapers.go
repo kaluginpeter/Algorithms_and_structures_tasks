@@ -52,3 +52,114 @@ If you finished this kata you can use your solution as a base for the more chall
 
 Algorithms
 */
+// Solution
+package kata
+
+const n = 4
+
+func visible(line [n]int) int {
+	count, max := 0, 0
+	for _, h := range line {
+		if h > max {
+			max = h
+			count++
+		}
+	}
+	return count
+}
+
+func permutations() [][n]int {
+	var res [][n]int
+	var cur [n]int
+	used := [n + 1]bool{}
+	var rec func(pos int)
+	rec = func(pos int) {
+		if pos == n {
+			res = append(res, cur)
+			return
+		}
+		for h := 1; h <= n; h++ {
+			if !used[h] {
+				used[h] = true
+				cur[pos] = h
+				rec(pos + 1)
+				used[h] = false
+			}
+		}
+	}
+	rec(0)
+	return res
+}
+
+func reversed(line [n]int) [n]int {
+	var r [n]int
+	for i := 0; i < n; i++ {
+		r[i] = line[n-1-i]
+	}
+	return r
+}
+
+func SolvePuzzle(clues []int) [][]int {
+	perms := permutations()
+	rowOptions := make([][][n]int, n)
+	for r := 0; r < n; r++ {
+		left, right := clues[15-r], clues[4+r]
+		for _, p := range perms {
+			if left != 0 && visible(p) != left {
+				continue
+			}
+			if right != 0 && visible(reversed(p)) != right {
+				continue
+			}
+			rowOptions[r] = append(rowOptions[r], p)
+		}
+	}
+
+	var grid [n][n]int
+	var solve func(r int) bool
+	solve = func(r int) bool {
+		if r == n {
+			for c := 0; c < n; c++ {
+				var col [n]int
+				for i := 0; i < n; i++ {
+					col[i] = grid[i][c]
+				}
+				if clues[c] != 0 && visible(col) != clues[c] {
+					return false
+				}
+				if clues[11-c] != 0 && visible(reversed(col)) != clues[11-c] {
+					return false
+				}
+			}
+			return true
+		}
+		for _, p := range rowOptions[r] {
+			ok := true
+			for c := 0; c < n && ok; c++ {
+				for i := 0; i < r; i++ {
+					if grid[i][c] == p[c] {
+						ok = false
+						break
+					}
+				}
+			}
+			if !ok {
+				continue
+			}
+			grid[r] = p
+			if solve(r + 1) {
+				return true
+			}
+		}
+		return false
+	}
+
+	if !solve(0) {
+		return nil
+	}
+	res := make([][]int, n)
+	for i := range res {
+		res[i] = append([]int(nil), grid[i][:]...)
+	}
+	return res
+}
