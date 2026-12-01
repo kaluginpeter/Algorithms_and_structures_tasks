@@ -28,3 +28,23 @@ Constraints:
 1 <= a * b * c <= 1018
 It is guaranteed that the result will be in range [1, 2 * 109].
 */
+// Solution
+// C++ O(logN) O(1) Math BinarySearch
+class Solution {
+public:
+    int nthUglyNumber(int n, int a, int b, int c) {
+        long long A = a, B = b, C = c;
+        long long ab = std::lcm(A, B), ac = std::lcm(A, C), bc = std::lcm(B, C);
+        long long abc = std::lcm(ab, C);
+        auto count = [&](long long x) {
+            return x / A + x / B + x / C - x / ab - x / ac - x / bc + x / abc;
+        };
+        long long lo = 1, hi = 2000000000LL;
+        while (lo < hi) {
+            long long mid = lo + ((hi - lo) >> 1);
+            if (count(mid) >= n) hi = mid;
+            else lo = mid + 1;
+        }
+        return (int)lo;
+    }
+};
