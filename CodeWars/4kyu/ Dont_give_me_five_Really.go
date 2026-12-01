@@ -17,3 +17,41 @@ Good luck, warrior!
 
 AlgorithmsMathematicsPerformance
 */
+// Solution
+package kata
+
+import "strconv"
+
+func g(n int) int {
+	if n < 0 { return 0 }
+	s := strconv.Itoa(n)
+	pow9 := make([]int, len(s))
+	pow9[0] = 1
+	for i := 1; i < len(s); i++ {
+		pow9[i] = pow9[i-1] * 9
+	}
+	res := 0
+	for i := 0; i < len(s); i++ {
+		d := int(s[i] - '0')
+		less := d
+		if d > 5 {
+			less--
+		}
+		res += less * pow9[len(s)-1-i]
+		if d == 5 {
+			return res
+		}
+	}
+	return res + 1
+}
+
+func DontGiveMeFive(start, end int) int {
+	switch {
+	case start >= 0:
+		return g(end) - g(start-1)
+	case end <= 0:
+		return g(-start) - g(-end-1)
+	default:
+		return (g(-start) - 1) + g(end)
+	}
+}
