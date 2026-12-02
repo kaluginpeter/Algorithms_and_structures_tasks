@@ -28,3 +28,47 @@ Good luck with this kata!
 
 Refactoring
 */
+// Solution
+package kata
+
+func phi(n uint64) uint64 {
+	r := n
+	for p := uint64(2); p*p <= n; p++ {
+		if n%p == 0 {
+			for n%p == 0 {
+				n /= p
+			}
+			r -= r / p
+		}
+	}
+	if n > 1 {
+		r -= r / n
+	}
+	return r
+}
+
+func reduce(x, m uint64) uint64 {
+	if x < m {
+		return x
+	}
+	return x%m + m
+}
+
+func tower(base, h, m uint64) uint64 {
+	if h == 0 || base == 1 || m == 1 {
+		return 1
+	}
+	e := tower(base, h-1, phi(m))
+	res, b := uint64(1), reduce(base, m)
+	for ; e > 0; e >>= 1 {
+		if e&1 == 1 {
+			res = reduce(res*b, m)
+		}
+		b = reduce(b*b, m)
+	}
+	return res
+}
+
+func Tower(base, h uint64, m uint32) uint32 {
+	return uint32(tower(base, h, uint64(m)) % uint64(m))
+}
