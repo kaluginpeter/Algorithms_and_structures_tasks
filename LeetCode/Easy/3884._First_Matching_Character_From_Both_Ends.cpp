@@ -50,3 +50,24 @@ Constraints:
 1 <= n == s.length <= 100
 s consists of lowercase English letters.
 */
+// Solution
+// C++ O(N) O(1) TwoPointers
+class Solution {
+public:
+    int firstMatchingIndex(string s) {
+        size_t n = s.size();
+        for (size_t i = 0; i < n; ++i) {
+            if (s[i] == s[n - i - 1]) return i;
+        }
+        return -1;
+    }
+};
+
+// Go O(N) O(1) TwoPointers
+func firstMatchingIndex(s string) int {
+    var n int = len(s)
+    for i := 0; i < n; i++ {
+        if (s[i] == s[n - i - 1]) { return i }
+    }
+    return -1
+}
