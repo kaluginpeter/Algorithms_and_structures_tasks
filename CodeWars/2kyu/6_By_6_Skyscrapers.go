@@ -56,3 +56,135 @@ Each puzzle has only one possible solution
 `SolvePuzzle()` returns matrix `int[][]`. The first indexer is for the row, the second indexer for the column. Python returns a 6-tuple of 6-tuples, Ruby a 6-Array of 6-Arrays.
 MathematicsGamesArraysMatrixAlgorithms
 */
+// Solution
+package kata
+
+const N = 6
+
+type perm struct {
+	v           [N]int
+	left, right int
+}
+
+func visible(a [N]int, fromLeft bool) int {
+	cnt, mx := 0, 0
+	for k := 0; k < N; k++ {
+		x := a[k]
+		if !fromLeft {
+			x = a[N-1-k]
+		}
+		if x > mx {
+			mx = x
+			cnt++
+		}
+	}
+	return cnt
+}
+
+func genPerms() []perm {
+	var res []perm
+	var cur [N]int
+	used := 0
+	var rec func(pos int)
+	rec = func(pos int) {
+		if pos == N {
+			res = append(res, perm{cur, visible(cur, true), visible(cur, false)})
+			return
+		}
+		for h := 1; h <= N; h++ {
+			if used&(1<<h) != 0 {
+				continue
+			}
+			used |= 1 << h
+			cur[pos] = h
+			rec(pos + 1)
+			used &^= 1 << h
+		}
+	}
+	rec(0)
+	return res
+}
+
+func SolvePuzzle(clues []int) [][]int {
+	perms := genPerms()
+	cand := make([][]perm, N)
+	for r := 0; r < N; r++ {
+		lc, rc := clues[23-r], clues[6+r]
+		for _, p := range perms {
+			if (lc == 0 || p.left == lc) && (rc == 0 || p.right == rc) {
+				cand[r] = append(cand[r], p)
+			}
+		}
+	}
+	var grid [N][N]int
+	var colUsed, colMax, colSeen [N]int
+
+	var solve func(r int) bool
+	solve = func(r int) bool {
+		if r == N {
+			for c := 0; c < N; c++ {
+				bc := clues[17-c]
+				if bc == 0 {
+					continue
+				}
+				cnt, mx := 0, 0
+				for k := N - 1; k >= 0; k-- {
+					if grid[k][c] > mx {
+						mx = grid[k][c]
+						cnt++
+					}
+				}
+				if cnt != bc {
+					return false
+				}
+			}
+			return true
+		}
+	next:
+		for _, p := range cand[r] {
+			for c := 0; c < N; c++ {
+				if colUsed[c]&(1<<p.v[c]) != 0 {
+					continue next
+				}
+			}
+			var nSeen, nMax [N]int
+			for c := 0; c < N; c++ {
+				nSeen[c], nMax[c] = colSeen[c], colMax[c]
+				if p.v[c] > nMax[c] {
+					nMax[c] = p.v[c]
+					nSeen[c]++
+				}
+				if tc := clues[c]; tc != 0 {
+					if nSeen[c] > tc || nSeen[c]+(N-1-r) < tc {
+						continue next
+					}
+					if nMax[c] == N && nSeen[c] != tc {
+						continue next
+					}
+				}
+			}
+			oldSeen, oldMax := colSeen, colMax
+			for c := 0; c < N; c++ {
+				grid[r][c] = p.v[c]
+				colUsed[c] |= 1 << p.v[c]
+			}
+			colSeen, colMax = nSeen, nMax
+			if solve(r + 1) {
+				return true
+			}
+			for c := 0; c < N; c++ {
+				colUsed[c] &^= 1 << p.v[c]
+			}
+			colSeen, colMax = oldSeen, oldMax
+		}
+		return false
+	}
+	if !solve(0) {
+		return nil
+	}
+	out := make([][]int, N)
+	for r := range out {
+		out[r] = append([]int(nil), grid[r][:]...)
+	}
+	return out
+}
