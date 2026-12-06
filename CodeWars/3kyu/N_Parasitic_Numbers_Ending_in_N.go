@@ -34,3 +34,36 @@ Can you find two other algorithmically different approaches to solve this puzzle
 
 AlgorithmsMathematicsPuzzles
 */
+// Solution
+package kata
+
+func toChar(digit int) byte {
+	if digit < 10 {
+		return byte('0' + digit)
+	}
+	return byte('A' + digit - 10)
+}
+
+func CalculateSpecial(lastDigit, base int) string {
+	n := lastDigit
+	var digits []int
+
+	digit := n
+	carry := 0
+
+	for {
+		digits = append(digits, digit)
+		value := digit*n + carry
+		digit = value % base
+		carry = value / base
+		if digit == n && carry == 0 {
+			break
+		}
+	}
+
+	result := make([]byte, 0, len(digits))
+	for i := len(digits) - 1; i >= 0; i-- {
+		result = append(result, toChar(digits[i]))
+	}
+	return string(result)
+}
