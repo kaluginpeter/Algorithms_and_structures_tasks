@@ -20,3 +20,48 @@ BOOKKEEPER = 10743
 
 MathematicsLogicStringsAlgorithms
 */
+// Solution
+package kata
+
+import "math/big"
+
+var fact [26]*big.Int
+
+func init() {
+	fact[0] = big.NewInt(1)
+	for i := 1; i < len(fact); i++ {
+		fact[i] = new(big.Int).Mul(fact[i-1], big.NewInt(int64(i)))
+	}
+}
+
+func arrangements(cnt *[26]int, rem int) *big.Int {
+	res := new(big.Int).Set(fact[rem])
+	for _, c := range cnt {
+		if c > 1 {
+			res.Div(res, fact[c])
+		}
+	}
+	return res
+}
+
+func ListPosition(word string) *big.Int {
+	var cnt [26]int
+	for i := 0; i < len(word); i++ {
+		cnt[word[i]-'A']++
+	}
+	rank := big.NewInt(1)
+	for i := 0; i < len(word); i++ {
+		cur := int(word[i] - 'A')
+		rem := len(word) - i
+		for c := 0; c < cur; c++ {
+			if cnt[c] == 0 {
+				continue
+			}
+			cnt[c]--
+			rank.Add(rank, arrangements(&cnt, rem-1))
+			cnt[c]++
+		}
+		cnt[cur]--
+	}
+	return rank
+}
