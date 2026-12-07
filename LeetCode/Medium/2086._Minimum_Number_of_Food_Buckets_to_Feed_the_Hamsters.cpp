@@ -37,3 +37,26 @@ hamsters[i] is either'H' or '.'.
  
 
 */
+// Solution
+// C++ O(N) O(1) Greedy
+class Solution {
+public:
+    int minimumBuckets(string hamsters) {
+        size_t n = hamsters.size(), output = 0;
+        for (size_t i = 1; i < n - 1; ++i) {
+            if (hamsters[i - 1] == 'H' && hamsters[i + 1] == 'H') {
+                if (hamsters[i] == 'H') return -1;
+                ++output;
+                hamsters[i - 1] = '*'; hamsters[i] = '*'; hamsters[i + 1] = '*';
+            }
+        }
+        for (size_t i = 0; i < n; ++i) {
+            if (hamsters[i] != 'H') continue;
+            ++output;
+            if (i && hamsters[i - 1] == '.') continue;
+            else if (i + 1 < n && hamsters[i + 1] == '.') hamsters[i + 1] = '*';
+            else return -1;
+        }
+        return (int)output;
+    }
+};
