@@ -40,3 +40,27 @@ Constraints:
  
 
 */
+// Solution
+// C++ O(N) O(1) Math Prefix Suffix
+class Solution {
+public:
+    int minimumAverageDifference(vector<int>& nums) {
+        long long prefix = 0LL, suffix = 0LL;
+        size_t n = nums.size(), outputPtr = 0;
+        int output = INT32_MAX;
+        for (int& num : nums) suffix += num;
+        for (size_t i = 0; i < n; ++i) {
+            prefix += nums[i];
+            suffix -= nums[i];
+            int diff = (
+                i + 1 != n ?
+                std::abs((int)(prefix / (i + 1)) - (int)(suffix / (n - i - 1)))
+                : (int)(prefix / (i + 1))
+            );
+            if (diff < output) {
+                output = diff; outputPtr = i;
+            }
+        }
+        return outputPtr;
+    }
+};
