@@ -35,3 +35,94 @@ If you enjoyed this kata, be sure to check out my other katas
 
 PuzzlesPerformanceCryptographyAlgorithms
 */
+// Solution
+package kata
+
+import (
+	"sort"
+	"strings"
+)
+
+func abs(x int64) int64 {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+func Alphametics(s string) string {
+	parts := strings.Split(s, " = ")
+	terms := strings.Split(parts[0], " + ")
+	result := parts[1]
+
+	coef := map[byte]int64{}
+	leading := map[byte]bool{}
+	add := func(word string, sign int64) {
+		p := int64(1)
+		for i := len(word) - 1; i >= 0; i-- {
+			coef[word[i]] += sign * p
+			p *= 10
+		}
+		leading[word[0]] = true
+	}
+	for _, t := range terms {
+		add(t, 1)
+	}
+	add(result, -1)
+
+	letters := make([]byte, 0, len(coef))
+	for l := range coef {
+		letters = append(letters, l)
+	}
+	sort.Slice(letters, func(i, j int) bool {
+		ci, cj := abs(coef[letters[i]]), abs(coef[letters[j]])
+		if ci != cj {
+			return ci > cj
+		}
+		return letters[i] < letters[j]
+	})
+	n := len(letters)
+	w := make([]int64, n)
+	rest := make([]int64, n+1)
+	for i, l := range letters {
+		w[i] = coef[l]
+	}
+	for i := n - 1; i >= 0; i-- {
+		rest[i] = rest[i+1] + abs(w[i])*9
+	}
+
+	digit := make([]int, n)
+	var dfs func(i int, used int, sum int64) bool
+	dfs = func(i int, used int, sum int64) bool {
+		if i == n {
+			return sum == 0
+		}
+		if abs(sum) > rest[i] {
+			return false
+		}
+		for d := 0; d <= 9; d++ {
+			if used&(1<<d) != 0 || (d == 0 && leading[letters[i]]) {
+				continue
+			}
+			digit[i] = d
+			if dfs(i+1, used|1<<d, sum+w[i]*int64(d)) {
+				return true
+			}
+		}
+		return false
+	}
+	if !dfs(0, 0, 0) {
+		return ""
+	}
+	val := map[byte]byte{}
+	for i, l := range letters {
+		val[l] = byte('0' + digit[i])
+	}
+	out := []byte(s)
+	for i, c := range out {
+		if v, ok := val[c]; ok {
+			out[i] = v
+		}
+	}
+	return string(out)
+}
