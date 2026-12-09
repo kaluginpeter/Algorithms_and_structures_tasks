@@ -42,3 +42,26 @@ oldi and newi are either uppercase or lowercase English letters or digits.
  
 
 */
+// Solution
+// C++ O(K + NM) O(1) Hashmap
+class Solution {
+public:
+    bool matchReplacement(string s, string sub, vector<vector<char>>& mappings) {
+        size_t n = s.size(), m = sub.size();
+        std::bitset<75 * 75> hashmap;
+        for (std::vector<char>& mp : mappings) {
+            hashmap[(mp[0] - '0') * 75 + (mp[1] - '0')] = 1;
+        }
+        for (size_t i = 0; i < (n - m + 1); ++i) {
+            bool isValid = true;
+            for (size_t ptr = 0; ptr < m; ++ptr) {
+                if (s[i + ptr] == sub[ptr]) continue;
+                if (!hashmap[(sub[ptr] - '0') * 75 + (s[i + ptr] - '0')]) {
+                    isValid = false; break;
+                }
+            }
+            if (isValid) return true;
+        }
+        return false;
+    }
+};
