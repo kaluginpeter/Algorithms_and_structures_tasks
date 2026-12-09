@@ -19,3 +19,44 @@ Note that the example above excludes the punctuation and spaces just for simplic
 
 AlgorithmsCiphersCryptographyStringsSecurity
 */
+// Solution
+package kata
+
+func order(length, n int) []int {
+	rails := make([][]int, n)
+	rail, step := 0, 1
+	for i := 0; i < length; i++ {
+		rails[rail] = append(rails[rail], i)
+		if n > 1 {
+			if rail == 0 {
+				step = 1
+			} else if rail == n-1 {
+				step = -1
+			}
+			rail += step
+		}
+	}
+	res := make([]int, 0, length)
+	for _, r := range rails {
+		res = append(res, r...)
+	}
+	return res
+}
+
+func Encode(s string, n int) string {
+	runes := []rune(s)
+	out := make([]rune, len(runes))
+	for k, i := range order(len(runes), n) {
+		out[k] = runes[i]
+	}
+	return string(out)
+}
+
+func Decode(s string, n int) string {
+	runes := []rune(s)
+	out := make([]rune, len(runes))
+	for k, i := range order(len(runes), n) {
+		out[i] = runes[k]
+	}
+	return string(out)
+}
