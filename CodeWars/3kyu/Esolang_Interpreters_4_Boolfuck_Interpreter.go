@@ -43,3 +43,80 @@ Esolang Interpreters #3 - Custom Paintfuck Interpreter
 Esolang Interpreters #4 - Boolfuck Interpreter
 Esoteric LanguagesInterpretersAlgorithmsTutorials
 */
+// Solution
+package kata
+
+func Boolfuck(code, input string) string {
+	prog := make([]byte, 0, len(code))
+	for i := 0; i < len(code); i++ {
+		switch code[i] {
+		case '+', ',', ';', '<', '>', '[', ']':
+			prog = append(prog, code[i])
+		}
+	}
+	match := make([]int, len(prog))
+	var stack []int
+	for i, c := range prog {
+		if c == '[' {
+			stack = append(stack, i)
+		} else if c == ']' {
+			j := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			match[i], match[j] = j, i
+		}
+	}
+
+	tape := make([]byte, 1024)
+	ptr := len(tape) / 2
+
+	var out []byte
+	var cur byte
+	outBits := 0
+	inPos := 0
+
+	for pc := 0; pc < len(prog); pc++ {
+		switch prog[pc] {
+		case '+':
+			tape[ptr] ^= 1
+		case '>':
+			ptr++
+			if ptr == len(tape) {
+				tape = append(tape, make([]byte, len(tape))...)
+			}
+		case '<':
+			if ptr == 0 {
+				grown := make([]byte, 2*len(tape))
+				copy(grown[len(tape):], tape)
+				ptr += len(tape)
+				tape = grown
+			}
+			ptr--
+		case ',':
+			if b := inPos / 8; b < len(input) {
+				tape[ptr] = (input[b] >> (inPos % 8)) & 1
+			} else {
+				tape[ptr] = 0
+			}
+			inPos++
+		case ';':
+			cur |= tape[ptr] << outBits
+			outBits++
+			if outBits == 8 {
+				out = append(out, cur)
+				cur, outBits = 0, 0
+			}
+		case '[':
+			if tape[ptr] == 0 {
+				pc = match[pc]
+			}
+		case ']':
+			if tape[ptr] == 1 {
+				pc = match[pc]
+			}
+		}
+	}
+	if outBits > 0 {
+		out = append(out, cur)
+	}
+	return string(out)
+}
