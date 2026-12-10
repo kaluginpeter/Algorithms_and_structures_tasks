@@ -42,3 +42,19 @@ operations[i][1] will not exist in nums when applying the ith operation.
  
 
 */
+// Solution
+// C++ O(N + M) O(D) HashMap
+class Solution {
+public:
+    vector<int> arrayChange(vector<int>& nums, vector<vector<int>>& operations) {
+        std::unordered_map<int, size_t> hashmap;
+        size_t n = nums.size();
+        for (size_t i = 0; i < n; ++i) hashmap[nums[i]] = i;
+        for (std::vector<int>& op : operations) {
+            hashmap[op[1]] = hashmap[op[0]];
+            hashmap[op[0]] = n;
+            nums[hashmap[op[1]]] = op[1];
+        }
+        return nums;
+    }
+};
