@@ -51,3 +51,24 @@ Constraints:
  
 
 */
+// Solution
+// C++ O(N) O(1) Math
+class Solution {
+public:
+    long long maxProduct(vector<int>& nums) {
+        int fmx = -1e5, smx = -1e5, fmn = 1e5, smn = 1e5;
+        for (int& num : nums) {
+            if (num > fmx) {
+                smx = fmx; fmx = num;
+            } else if (num > smx) smx = num;
+            if (num < fmn) {
+                smn = fmn; fmn = num;
+            } else if (num < smn) smn = num;
+        }
+        return std::max({
+            std::abs(1LL * fmn * smn * 1e5),
+            std::abs(1LL * fmx * smx * 1e5),
+            std::abs(1LL * fmn * fmx * 1e5),
+        });
+    }
+};
