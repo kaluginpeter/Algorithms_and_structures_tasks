@@ -84,3 +84,71 @@ DM
 
 AlgorithmsQueuesData Structures
 */
+// Solution
+package kata
+
+func TheLift(queues [][]int, capacity int) []int {
+	n := len(queues)
+	q := make([][]int, n)
+	for i := range queues {
+		q[i] = append([]int(nil), queues[i]...)
+	}
+	lift := []int{}
+	stops := []int{0}
+
+	addStop := func(f int) {
+		if stops[len(stops)-1] != f {
+			stops = append(stops, f)
+		}
+	}
+	pending := func() bool {
+		if len(lift) > 0 {
+			return true
+		}
+		for _, fl := range q {
+			if len(fl) > 0 {
+				return true
+			}
+		}
+		return false
+	}
+	visit := func(f int, up bool) {
+		stop := false
+		rest := lift[:0]
+		for _, p := range lift {
+			if p == f {
+				stop = true
+			} else {
+				rest = append(rest, p)
+			}
+		}
+		lift = rest
+
+		remain := q[f][:0]
+		for _, p := range q[f] {
+			if (up && p > f) || (!up && p < f) {
+				stop = true
+				if len(lift) < capacity {
+					lift = append(lift, p)
+					continue
+				}
+			}
+			remain = append(remain, p)
+		}
+		q[f] = remain
+		if stop {
+			addStop(f)
+		}
+	}
+
+	for pending() {
+		for f := 0; f < n; f++ {
+			visit(f, true)
+		}
+		for f := n - 1; f >= 0; f-- {
+			visit(f, false)
+		}
+	}
+	addStop(0)
+	return stops
+}
