@@ -60,3 +60,27 @@ class Solution:
             if i % 2 != 0:
                 letters[i] = self.shift(letters[i - 1], int(letters[i]))
         return ''.join(letters)
+
+
+# C++ O(N) O(1) String
+class Solution {
+public:
+    string replaceDigits(string s) {
+        for (size_t i = 1; i < s.size(); i += 2) {
+            s[i] = s[i - 1] + (s[i] - '0');
+        }
+        return s;
+    }
+};
+# Go O(N) O(N) String
+func replaceDigits(s string) string {
+    var output []byte = []byte{}
+    var tmp rune
+    for i, ch := range s {
+        if i & 1 == 1 {
+            output = append(output, byte(tmp + (ch - '0')))
+        } else { output = append(output, s[i]) }
+        tmp = ch
+    }
+    return string(output)
+}
