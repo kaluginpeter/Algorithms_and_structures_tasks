@@ -18,3 +18,17 @@ The reasoning presented above leads us to some kind of a formula for S(k), howev
 
 AlgorithmsMathematics
 */
+// Solution
+package kata
+
+import "math"
+
+func CountDivisors(n int) int {
+	r := int(math.Sqrt(float64(n)))
+	for r*r > n { r-- }
+	for (r+1)*(r+1) <= n { r++ }
+
+	sum := 0
+	for i := 1; i <= r; i++ { sum += n / i }
+	return (sum << 1) - r*r
+}
