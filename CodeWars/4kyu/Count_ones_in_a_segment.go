@@ -12,3 +12,23 @@ WARNING: Segment may contain billion elements, to pass this kata, your solution 
 
 BinaryPerformanceAlgorithms
 */
+// Solution
+package kata
+
+func f(n uint64) uint64 {
+	var res, prefixOnes uint64
+	for k := 63; k >= 0; k-- {
+		if n >> uint(k) & 1 == 1 {
+			if k > 0 {
+				res += uint64(k) << uint(k - 1)
+			}
+			res += prefixOnes << uint(k)
+			prefixOnes++
+		}
+	}
+	return res + prefixOnes
+}
+
+func CountOnes(left, right uint64) uint64 {
+	return f(right) - f(left - 1)
+}
