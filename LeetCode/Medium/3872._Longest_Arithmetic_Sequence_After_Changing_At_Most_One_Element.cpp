@@ -38,3 +38,45 @@ Constraints:
  
 
 */
+// Solution
+// C++ O(N) O(N) Prefix Suffix DynamicProgramming
+class Solution {
+public:
+    int longestArithmetic(vector<int>& nums) {
+        int n = nums.size();
+        std::vector<int> nextLength(n, 0);
+        nextLength[n - 1] = 1;
+        nextLength[n - 2] = 2;
+        for (int i = n - 3; i >= 0; --i) {
+            if (nums[i + 1] - nums[i] == nums[i + 2] - nums[i + 1]) {
+                nextLength[i] += nextLength[i + 1];
+            } else ++nextLength[i];
+            ++nextLength[i];
+        }
+        std::vector<int> prevLength(n, 0);
+        prevLength[0] = 1;
+        prevLength[1] = 2;
+        for (int i = 2; i < n; ++i) {
+            if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) {
+                prevLength[i] += prevLength[i - 1];
+            } else ++prevLength[i];
+            ++prevLength[i];
+        }
+        
+        int output = 0;
+        for (int i = 0; i < n; ++i) {
+            output = std::max(output, nextLength[i]);
+            output = std::max(output, prevLength[i]);
+            if (i) output = std::max(output, nextLength[i] + 1);
+            if (i + 1 < n) output = std::max(output, prevLength[i] + 1);
+            
+            if (i >= 2 && i + 1 < n && nums[i + 1] - nums[i - 1] == ((nums[i - 1] - nums[i - 2]) << 1)) {
+                output = std::max(output, prevLength[i - 1] + 1 + (i + 2 < n && nums[i + 2] - nums[i + 1] == nums[i - 1] - nums[i - 2] ? nextLength[i + 1] : 1));
+            }
+            if (i >= 1 && i + 2 < n && nums[i + 1] - nums[i - 1] == ((nums[i + 2] - nums[i + 1]) << 1)) {
+                output = std::max(output, (i >= 2 && nums[i - 1] - nums[i - 2] == nums[i + 2] - nums[i + 1] ? prevLength[i - 1] : 1) + 1 + nextLength[i + 1]);
+            }
+        }
+        return output;
+    }
+};
