@@ -24,3 +24,39 @@ Test input range:
 400 tests with 1 <= innerMax, outerMax <= 2^48
 Performance
 */
+// Solution
+package kata
+
+func halves(c, m uint64) []uint64 {
+	var res []uint64
+	if c%2 == 0 {
+		res = append(res, c/2)
+	}
+	if (c+m)%2 == 0 {
+		res = append(res, (c+m)/2)
+	}
+	return res
+}
+
+func SpinningRings(innerMax, outerMax uint64) uint64 {
+	a, b := innerMax+1, outerMax+1
+
+	if a > b {
+		for k := uint64(1); ; k++ {
+			t := a * k
+			if rs := halves(t%b, b); len(rs) > 0 {
+				return t - rs[len(rs)-1]
+			}
+		}
+	}
+
+	for j := uint64(0); ; j++ {
+		s := b * j
+		c := (a - s%a) % a
+		for _, r := range halves(c, a) {
+			if s+r > 0 {
+				return s + r
+			}
+		}
+	}
+}
