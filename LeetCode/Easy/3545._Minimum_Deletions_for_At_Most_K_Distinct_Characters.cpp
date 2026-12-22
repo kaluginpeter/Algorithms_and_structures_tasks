@@ -47,3 +47,37 @@ Constraints:
 1 <= k <= 16
 s consists only of lowercase English letters.
 */
+// Solution
+// C++ O(N + D) O(D) HashMap Sorting
+class Solution {
+public:
+    int minDeletion(string s, int k) {
+        std::array<int, 26> hashmap{};
+        for (char& ch : s) ++hashmap[ch - 'a'];
+        std::vector<int> freq;
+        for (size_t i = 0; i < 26; ++i) {
+            if (hashmap[i]) freq.push_back(hashmap[i]);
+        }
+        std::sort(freq.begin(), freq.end());
+        int output = 0;
+        for (int i = 0; i < (int)freq.size() - k; ++i) output += freq[i];
+        return output;
+    }
+};
+
+// Go O(N + D) O(D) Sorting HashMap
+import "slices"
+
+func minDeletion(s string, k int) int {
+    var hashmap, freq []int = make([]int, 26), make([]int, 0)
+    for _, ch := range s {
+        hashmap[ch - 'a']++
+    }
+    for i := 0; i < 26; i++ {
+        if hashmap[i] > 0 { freq = append(freq, hashmap[i]) }
+    }
+    slices.Sort(freq)
+    var output int = 0
+    for i := 0; i < len(freq) - k; i++ { output += freq[i] }
+    return output
+}
