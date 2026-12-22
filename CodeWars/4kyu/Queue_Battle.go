@@ -70,3 +70,71 @@ If you enjoyed this kata, be sure to check out my other katas
 
 ArraysPuzzlesGamesAlgorithms
 */
+// Solution
+package kata
+
+type bullet struct {
+	target int 
+	round  uint64 
+}
+
+func QueueBattle(dist uint32, armies ...[]uint32) (int, []uint32) {
+	queues := make([][]uint32, len(armies))
+	for i, a := range armies {
+		q := make([]uint32, len(a))
+		for j := range a {
+			q[j] = uint32(j)
+		}
+		queues[i] = q
+	}
+	alive := make([]int, len(armies))
+	for i := range alive {
+		alive[i] = i
+	}
+
+	var bullets []bullet
+	for round := uint64(0); len(alive) > 1; round++ {
+		hit := map[int]bool{}
+		rest := bullets[:0]
+		for _, b := range bullets {
+			if b.round == round {
+				hit[b.target] = true
+			} else {
+				rest = append(rest, b)
+			}
+		}
+		bullets = rest
+
+		var fired []bullet
+		for k, a := range alive {
+			q := queues[a]
+			if hit[a] {
+				queues[a] = q[1:]
+				continue
+			}
+			target := alive[(k+1)%len(alive)]
+			v := uint64(armies[a][q[0]])
+			flight := (uint64(dist) + v - 1) / v 
+			fired = append(fired, bullet{target, round + flight})
+			queues[a] = append(q[1:], q[0])
+		}
+
+		var next []int
+		for _, a := range alive {
+			if len(queues[a]) > 0 {
+				next = append(next, a)
+			}
+		}
+		if len(next) < len(alive) {
+			alive = next
+			bullets = nil
+		} else {
+			bullets = append(bullets, fired...)
+		}
+	}
+
+	if len(alive) == 0 {
+		return -1, []uint32{}
+	}
+	return alive[0], queues[alive[0]]
+}
