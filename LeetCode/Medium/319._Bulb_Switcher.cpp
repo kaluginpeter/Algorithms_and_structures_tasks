@@ -31,3 +31,33 @@ Constraints:
 
 0 <= n <= 109
 */
+// Solution
+// C++ O(sqrt(N)) O(1) Math
+class Solution {
+public:
+    int bulbSwitch(int n) {
+        int output = 0;
+        while (1LL * output * output <= n) ++output;
+        return --output;
+    }
+};
+// Decompose the n into factors
+// n = 14
+
+//                                        14
+//                                     13
+//                                  12
+//                               11
+//                            10
+//                         9
+//                      8 
+//                   7                    7
+//                6                 6
+//             5              5
+//          4           4           4
+//       3        3        3        3   
+//    2     2     2     2     2     2     2
+// *  *  *  *  *  *  *  *  *  *  *  *  *  *
+// 0  1  1  2  1  3  1  3  2  3  1  5  1  3
+//
+// As you can see only even number of steps was made on square numbers
