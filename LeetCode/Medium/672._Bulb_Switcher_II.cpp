@@ -42,3 +42,15 @@ Constraints:
 1 <= n <= 1000
 0 <= presses <= 1000
 */
+// Solution
+// C++ O(1) O(1) Math
+class Solution {
+public:
+    int flipLights(int n, int presses) {
+        if (!presses) return 1;
+        if (n > 3) n = 3;
+        if (presses == 1) return (n == 3 ? 4 : n == 2 ? 3 : 2);
+        if (presses == 2) return (n == 3 ? 7 : n == 2 ? 4 : 2);
+        return (n == 3 ? 8 : n == 2 ? 4 : 2);
+    }
+};
