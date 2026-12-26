@@ -42,3 +42,36 @@ Constraints:
 1 <= bulbs.length <= 100
 1 <= bulbs[i] <= 100
 */
+// Solution
+// C++ O(N + NlogN) O(N) Sorting HashMap
+class Solution {
+public:
+    vector<int> toggleLightBulbs(vector<int>& bulbs) {
+        std::array<bool, 101> seen{};
+        for (int& b : bulbs) seen[b] = !seen[b];
+        std::sort(bulbs.begin(), bulbs.end());
+        std::vector<int> output;
+        for (int& b : bulbs) {
+            if (seen[b]) {
+                seen[b] = 0;
+                output.emplace_back(b);
+            }
+        }
+        return output;
+    }
+};
+// Go O(N + NlogN) O(N) HashMap Sorting
+import "slices"
+func toggleLightBulbs(bulbs []int) []int {
+    var seen []bool = make([]bool, 101)
+    for _, b := range bulbs { seen[b] = !seen[b] }
+    slices.Sort(bulbs)
+    var output []int = []int{}
+    for _, b := range bulbs {
+        if seen[b] {
+            seen[b] = false
+            output = append(output, b)
+        }
+    }
+    return output
+}
