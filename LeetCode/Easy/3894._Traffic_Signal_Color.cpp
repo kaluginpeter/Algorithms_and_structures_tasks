@@ -36,3 +36,11 @@ Constraints:
 
 0 <= timer <= 1000
 */
+// Solution
+// C++ O(1) O(1) Math Simulation
+class Solution {
+public:
+    string trafficSignal(int timer) {
+        return (!timer ? "Green" : timer == 30 ? "Orange" : timer > 30 && timer <= 90 ? "Red" : "Invalid");
+    }
+};
