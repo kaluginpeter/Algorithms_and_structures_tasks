@@ -45,3 +45,46 @@ Constraints:
 1 <= n == lights.length <= 105
 0 <= lights[i] <= n
 */
+// Solution
+// C++ O(N) O(N) SweepLine
+class Solution {
+public:
+    int minLights(vector<int>& lights) {
+        size_t n = lights.size();
+        std::vector<int> sweepline(n, 0);
+        for (size_t i = 0; i < n; ++i) {
+            if (lights[i]) ++sweepline[i - std::min(i, (size_t)lights[i])];
+            if (lights[i] && i + lights[i] + 1 < n) --sweepline[i + lights[i] + 1];
+        }
+        int output = 0, offs = 0, cnt = 0;
+        for (size_t i = 0; i < n; ++i) {
+            cnt += sweepline[i];
+            if (!cnt) ++offs;
+            if (cnt && offs) {
+                output += (offs + 2) / 3; offs = 0;
+            }
+        }
+        if (offs) output += (offs + 2) / 3;
+        return output;
+    }
+};
+// Go O(N) O(N) SweepLine
+func minLights(lights []int) int {
+    var n int = len(lights)
+    var sweepline []int = make([]int, n)
+    for i, l := range lights {
+        if l > 0 { sweepline[i - min(i, l)]++ }
+        if l > 0 && i + l + 1 < n { sweepline[i + l + 1]-- }
+    }
+    var output, offs, cnt int = 0, 0, 0
+    for i := 0; i < n; i++ {
+        cnt += sweepline[i];
+        if cnt == 0 { offs++ }
+        if cnt > 0 && offs > 0 {
+            output += (offs + 2) / 3
+            offs = 0
+        }
+    }
+    if offs > 0 { output += (offs + 2) / 3 }
+    return output;
+}
