@@ -59,3 +59,30 @@ ui != vi
 The input graph is guaranteed to be a DAG.
 There are no duplicate edges.
 */
+// Solution
+// C++ O(2^N * N) O(2^N) BitMask DynamicProgramming
+class Solution {
+public:
+    int backtrack(int mask, const int& n, const std::vector<int>& score, const std::vector<int>& pred, std::vector<int>& memo) {
+        if (mask == (1 << n) - 1) return 0;
+        if (memo[mask] != -1) return memo[mask];
+
+        int step = __builtin_popcount(mask) + 1;
+        int best = 0;
+        for (int i = 0; i < n; ++i) {
+            if (mask & (1 << i)) continue;
+            if ((pred[i] & mask) != pred[i]) continue;
+            best = std::max(best, score[i] * step + backtrack(mask | (1 << i), n, score, pred, memo));
+        }
+        return memo[mask] = best;
+    }
+
+    int maxProfit(int n, vector<vector<int>>& edges, vector<int>& score) {
+        std::vector<int> pred(n, 0);
+        for (std::vector<int>& e : edges) {
+            pred[e[1]] |= 1 << e[0];
+        }
+        std::vector<int> memo(1 << n, -1);
+        return backtrack(0, n, score, pred, memo);
+    }
+};
