@@ -65,3 +65,38 @@ class Solution:
 class Solution:
     def findCenter(self, edges: List[List[int]]) -> int:
         return edges[0][0] if edges[0][0] in edges[1] else edges[0][1]
+
+
+# C++ O(1) O(1) Greedy
+class Solution {
+public:
+    int findCenter(vector<vector<int>>& edges) {
+        int first = -1, second = -1;
+        for (std::vector<int>& e : edges) {
+            if (e[0] == first || e[1] == first) return first;
+            else if (e[0] == second || e[1] == second) return second;
+            first = e[0]; second = e[1];
+        }
+        return -1;
+    }
+};
+# Go O(1) O(1) Greedy
+func findCenter(edges [][]int) int {
+    var first, second int = -1, -1
+    for _, e := range edges {
+        if e[0] == first || e[1] == first { return first }
+        if e[0] == second || e[1] == second { return second }
+        first = e[0]
+        second = e[1]
+    }
+    return -1
+}
+# Python O(1) O(1) Greedy
+class Solution:
+    def findCenter(self, edges: list[list[int]]) -> int:
+        first = second = -1
+        for x, y in edges:
+            if x == first or y == first: return first
+            elif x == second or y == second: return second
+            first, second = x, y
+        return -1
