@@ -38,3 +38,52 @@ class Solution:
             else:
                 l = mid + 1
         return l
+
+
+# C++ O(log2(N)) O(1) BinarySearch
+// The API isBadVersion is defined for you.
+// bool isBadVersion(int version);
+
+class Solution {
+public:
+    int firstBadVersion(int n) {
+        int left = 0, right = n;
+        while (left <= right) {
+            int middle = left + ((right - left) >> 1);
+            if (isBadVersion(middle)) right = middle - 1;
+            else left = middle + 1;
+        }
+        return left;
+    }
+};
+# Go O(log2(N)) O(1) BinarySearch
+/** 
+ * Forward declaration of isBadVersion API.
+ * @param   version   your guess about first bad version
+ * @return 	 	      true if current version is bad 
+ *			          false if current version is good
+ * func isBadVersion(version int) bool;
+ */
+
+func firstBadVersion(n int) int {
+    var left, right int = 0, n
+    for left <= right {
+        var middle int = left + ((right - left) >> 1)
+        if isBadVersion(middle) {
+            right = middle - 1
+        } else { left = middle + 1}
+    }
+    return left
+}
+# Python O(log2(N)) O(1) BinarySearch
+# The isBadVersion API is already defined for you.
+# def isBadVersion(version: int) -> bool:
+
+class Solution:
+    def firstBadVersion(self, n: int) -> int:
+        left, right = 0, n
+        while left <= right:
+            middle: int = left + ((right - left) >> 1)
+            if isBadVersion(middle): right = middle - 1
+            else: left = middle + 1
+        return left
